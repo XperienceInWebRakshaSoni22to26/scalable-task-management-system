@@ -28,6 +28,12 @@ A secure, scalable REST API built with NestJS & PostgreSQL, featuring a premium 
 5. **Start server**: `npm run start:dev`
 6. **API Docs**: Open `http://localhost:3000/docs` to see Swagger documentation.
 
+## Frontend env
+Create a `.env` file in the `frontend` folder with your API base URL for development:
+```
+VITE_API_URL=http://localhost:3000/api/v1
+```
+
 ## 💻 Frontend Setup (React + Vite)
 1. **Navigate to frontend**: `cd frontend`
 2. **Install dependencies**: `npm install`
