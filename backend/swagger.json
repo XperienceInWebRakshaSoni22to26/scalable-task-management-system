@@ -100,7 +100,10 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "Current user profile returned"
+          },
+          "401": {
+            "description": "Unauthorized"
           }
         },
         "security": [
@@ -130,7 +133,7 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "Task created"
           }
         },
         "security": [
@@ -217,7 +220,7 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "Task updated"
           }
         },
         "security": [
@@ -244,7 +247,7 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "Task deleted"
           }
         },
         "security": [
@@ -338,13 +341,30 @@
           }
         },
         "required": [
-          "title",
-          "description"
+          "title"
         ]
       },
       "UpdateTaskDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "New title"
+          },
+          "description": {
+            "type": "string",
+            "example": "Updated description"
+          },
+          "status": {
+            "type": "string",
+            "example": "open",
+            "enum": [
+              "open",
+              "in-progress",
+              "done"
+            ]
+          }
+        }
       }
     }
   }

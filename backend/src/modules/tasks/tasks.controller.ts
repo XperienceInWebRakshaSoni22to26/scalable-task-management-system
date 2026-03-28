@@ -12,21 +12,24 @@ class CreateTaskDto {
   @IsString()
   title: string;
 
-  @ApiProperty({ example: 'Implement CRUD and Auth in NestJS' })
+  @ApiProperty({ example: 'Implement CRUD and Auth in NestJS', required: false })
   @IsOptional()
   @IsString()
   description?: string;
 }
 
 class UpdateTaskDto {
+  @ApiProperty({ example: 'New title', required: false })
   @IsOptional()
   @IsString()
   title?: string;
 
+  @ApiProperty({ example: 'Updated description', required: false })
   @IsOptional()
   @IsString()
   description?: string;
 
+  @ApiProperty({ example: TaskStatus.OPEN, enum: TaskStatus, required: false })
   @IsOptional()
   @IsEnum(TaskStatus)
   status?: TaskStatus;
@@ -41,6 +44,7 @@ export class TasksController {
 
   @Post()
   @ApiOperation({ summary: 'Create a new task' })
+  @ApiResponse({ status: 201, description: 'Task created' })
   create(@Body() createTaskDto: CreateTaskDto, @Req() req) {
     return this.tasksService.create(createTaskDto, req.user);
   }
@@ -61,12 +65,14 @@ export class TasksController {
 
   @Patch(':id')
   @ApiOperation({ summary: 'Update a task' })
+  @ApiResponse({ status: 200, description: 'Task updated' })
   update(@Param('id') id: string, @Body() updateTaskDto: UpdateTaskDto, @Req() req) {
     return this.tasksService.update(id, updateTaskDto, req.user);
   }
 
   @Delete(':id')
   @ApiOperation({ summary: 'Delete a task' })
+  @ApiResponse({ status: 200, description: 'Task deleted' })
   remove(@Param('id') id: string, @Req() req) {
     return this.tasksService.remove(id, req.user);
   }

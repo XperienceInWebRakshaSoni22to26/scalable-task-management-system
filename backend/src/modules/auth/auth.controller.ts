@@ -31,6 +31,8 @@ export class AuthController {
   @Get('me')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get current user profile' })
+  @ApiResponse({ status: 200, description: 'Current user profile returned' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   async getProfile(@Req() req) {
     return req.user;
   }

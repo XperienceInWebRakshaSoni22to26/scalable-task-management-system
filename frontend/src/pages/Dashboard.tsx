@@ -30,12 +30,13 @@ export default function Dashboard() {
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [editFormData, setEditFormData] = useState({ title: '', description: '' });
   
-  const { user, logout } = useAuth();
+  const { user, logout, token, loading } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
-    fetchTasks();
-  }, []);
+    if (!loading && token) fetchTasks();
+    // If not authenticated, skip fetch — AuthContext will redirect or handle state
+  }, [token, loading]);
 
   const fetchTasks = async () => {
     try {
