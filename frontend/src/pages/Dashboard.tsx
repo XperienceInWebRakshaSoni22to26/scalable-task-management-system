@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { 
   Plus, 
   CheckCircle, 
@@ -11,7 +11,6 @@ import {
   Layout, 
   X, 
   Edit, 
-  Save 
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -102,41 +101,69 @@ export default function Dashboard() {
     navigate('/');
   };
 
+  // Stagger animation variants
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    show: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1
+      }
+    }
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, scale: 0.95, y: 10 },
+    show: { opacity: 1, scale: 1, y: 0 }
+  };
+
   return (
-    <div style={{ flex: 1, backgroundColor: '#020617', padding: '40px 20px', minHeight: '100vh' }}>
-      <div className="container" style={{ maxWidth: '800px' }}>
+    <div className="dashboard-page">
+      <div className="container" style={{ maxWidth: '840px' }}>
         
         {/* Header */}
-        <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '40px' }} className="animate-fade-in">
+        <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '48px', flexWrap: 'wrap', gap: '20px' }} className="animate-fade-in">
           <div>
-            <h1 style={{ fontSize: '2rem', background: 'linear-gradient(to right, #6366f1, #38bdf8)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', fontWeight: 800 }}>
-              Welcome back, {user?.firstName}!
+            <h1 style={{ fontSize: '2.4rem', background: 'linear-gradient(to right, #fff, #94a3b8)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', fontWeight: 900, lineHeight: 1.1 }}>
+              Mission Control
             </h1>
-            <p style={{ color: 'var(--text-muted)' }}>You have {tasks.filter(t => t.status !== 'done').length} pending tasks.</p>
+            <p style={{ color: 'var(--text-muted)', fontSize: '1.1rem', marginTop: '4px' }}>Welcome back, <strong>{user?.firstName}</strong>. You have {tasks.filter(t => t.status !== 'done').length} pending missions.</p>
           </div>
-          <button onClick={handleLogout} className="logout-btn">
-            <LogOut size={18} style={{ marginRight: '8px' }} /> Logout
-          </button>
+            <div style={{ display: 'flex', gap: '12px' }}>
+                {user?.role === 'admin' && (
+                    <Link to="/admin" className="logout-btn" style={{ background: 'rgba(192, 132, 252, 0.1)', color: 'var(--accent-purple)', borderColor: 'rgba(192, 132, 252, 0.2)' }}>
+                        <Layout size={18} style={{ marginRight: '8px' }} /> Command Room
+                    </Link>
+                )}
+                <button onClick={handleLogout} className="logout-btn">
+                    <LogOut size={18} style={{ marginRight: '8px' }} /> Logout
+                </button>
+            </div>
         </header>
 
         {/* Create Task Button */}
-        <div style={{ marginBottom: '32px' }}>
+        <div style={{ marginBottom: '40px' }}>
           {!isAddingTask ? (
-            <button onClick={() => setIsAddingTask(true)} className="create-task-trigger">
-              <Plus size={24} /> Create New Task
-            </button>
+            <motion.button 
+                whileHover={{ scale: 1.01 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={() => setIsAddingTask(true)} 
+                className="create-task-trigger"
+            >
+              <Plus size={24} /> New Task Assignment
+            </motion.button>
           ) : (
-            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} className="task-form-card">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-                <h3 style={{ fontSize: '1.2rem', fontWeight: 600 }}>New Task</h3>
+            <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="task-form-card">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+                <h3 style={{ fontSize: '1.3rem', fontWeight: 700 }}>Initialize Mission</h3>
                 <button onClick={() => setIsAddingTask(false)} style={{ background: 'none', color: 'var(--text-muted)' }}><X /></button>
               </div>
-              <form onSubmit={addTask} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                <input placeholder="Task Title" value={newTask.title} onChange={e => setNewTask({...newTask, title: e.target.value})} required />
-                <textarea placeholder="Description (Optional)" value={newTask.description} onChange={e => setNewTask({...newTask, description: e.target.value})} />
-                <div style={{ display: 'flex', gap: '12px' }}>
-                  <button type="submit" className="primary-btn">Save Task</button>
-                  <button type="button" onClick={() => setIsAddingTask(false)} className="secondary-btn">Cancel</button>
+              <form onSubmit={addTask}>
+                <input placeholder="Mission Name" value={newTask.title} onChange={e => setNewTask({...newTask, title: e.target.value})} required />
+                <textarea placeholder="Mission Details (Technical Specs)" value={newTask.description} onChange={e => setNewTask({...newTask, description: e.target.value})} style={{ minHeight: '100px' }} />
+                <div style={{ display: 'flex', gap: '12px', marginTop: '8px' }}>
+                  <button type="submit" className="primary-btn" style={{ flex: 1 }}>Deploy Mission</button>
+                  <button type="button" onClick={() => setIsAddingTask(false)} className="secondary-btn" style={{ flex: 1 }}>Abort</button>
                 </div>
               </form>
             </motion.div>
@@ -144,78 +171,93 @@ export default function Dashboard() {
         </div>
 
         {/* Tasks List */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <motion.div 
+            variants={containerVariants}
+            initial="hidden"
+            animate="show"
+            style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}
+        >
           {loading ? (
-            <div className="flex-center" style={{ padding: '60px' }}>
-              <div className="animate-spin" style={{ width: '40px', height: '40px', border: '4px solid rgba(255,255,255,0.1)', borderTopColor: 'var(--primary)', borderRadius: '50%' }}></div>
+            <div className="flex-center" style={{ padding: '80px' }}>
+              <motion.div 
+                  animate={{ rotate: 360 }}
+                  transition={{ repeat: Infinity, duration: 1, ease: 'linear' }}
+                  style={{ width: '44px', height: '44px', border: '5px solid rgba(255,255,255,0.05)', borderTopColor: 'var(--primary)', borderRadius: '50%' }}
+              />
             </div>
           ) : tasks.length === 0 ? (
-            <div className="flex-center" style={{ padding: '60px', flexDirection: 'column', color: 'var(--text-muted)' }}>
-              <Layout size={48} style={{ marginBottom: '16px', opacity: 0.3 }} />
-              <p>No tasks yet. Start by adding one!</p>
-            </div>
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex-center" style={{ padding: '80px', flexDirection: 'column', color: 'var(--text-muted)', background: 'rgba(255,255,255,0.02)', borderRadius: '32px', border: '1px dashed rgba(255,255,255,0.1)' }}>
+              <Layout size={64} style={{ marginBottom: '20px', opacity: 0.2 }} />
+              <p style={{ fontSize: '1.1rem' }}>No missions active. Ready for launch?</p>
+            </motion.div>
           ) : (
-            <AnimatePresence>
+            <AnimatePresence mode="popLayout">
               {tasks.map(task => (
                 <motion.div 
-                  key={task.id} layout initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }}
+                  key={task.id} 
+                  variants={itemVariants}
+                  layout
                   className={`task-card ${task.status === 'done' ? 'completed' : ''}`}
                 >
                   <div style={{ flex: 1 }}>
-                    <h3 style={{ fontSize: '1.2rem', textDecoration: task.status === 'done' ? 'line-through' : 'none', fontWeight: 600 }}>{task.title}</h3>
-                    <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginTop: '4px' }}>{task.description}</p>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '12px', fontSize: '0.8rem' }}>
+                    <h3 style={{ fontSize: '1.25rem', textDecoration: task.status === 'done' ? 'line-through' : 'none', fontWeight: 700, letterSpacing: '-0.02em' }}>{task.title}</h3>
+                    <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem', marginTop: '6px', lineHeight: 1.4 }}>{task.description}</p>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '16px', fontSize: '0.85rem', fontWeight: 600 }}>
                       {task.status === 'done' ? (
-                        <span style={{ color: 'var(--success)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                          <CheckCircle size={14} /> Completed
-                        </span>
+                        <div style={{ color: 'var(--success)', background: 'rgba(16, 185, 129, 0.1)', padding: '4px 12px', borderRadius: '100px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <CheckCircle size={14} /> Mission Accomplished
+                        </div>
                       ) : (
-                        <span style={{ color: 'var(--accent-blue)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                          <Clock size={14} /> In Progress
-                        </span>
+                        <div style={{ color: 'var(--accent-blue)', background: 'rgba(56, 189, 248, 0.1)', padding: '4px 12px', borderRadius: '100px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <Clock size={14} /> Active Deployment
+                        </div>
                       )}
                     </div>
                   </div>
-                  <div style={{ display: 'flex', gap: '10px' }}>
-                    <button onClick={() => toggleTaskStatus(task)} className="action-btn check" style={{ color: task.status === 'done' ? 'var(--text-muted)' : 'var(--success)' }}>
+                  <div style={{ display: 'flex', gap: '8px' }}>
+                    <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} onClick={() => toggleTaskStatus(task)} className="action-btn" style={{ color: task.status === 'done' ? 'var(--text-muted)' : 'var(--success)' }}>
                       <CheckCircle size={22} />
-                    </button>
-                    <button onClick={() => startEditing(task)} className="action-btn edit" style={{ color: 'var(--primary)' }}>
+                    </motion.button>
+                    <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} onClick={() => startEditing(task)} className="action-btn" style={{ color: 'var(--primary)' }}>
                       <Edit size={22} />
-                    </button>
-                    <button onClick={() => deleteTask(task.id)} className="action-btn trash" style={{ color: 'var(--danger)' }}>
+                    </motion.button>
+                    <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} onClick={() => deleteTask(task.id)} className="action-btn" style={{ color: '#f43f5e' }}>
                       <Trash2 size={22} />
-                    </button>
+                    </motion.button>
                   </div>
                 </motion.div>
               ))}
             </AnimatePresence>
           )}
-        </div>
+        </motion.div>
 
         {/* Edit Modal */}
         <AnimatePresence>
           {editingTask && (
             <div className="modal-overlay">
-              <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} className="modal-content">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-                  <h2 style={{ fontSize: '1.5rem', fontWeight: 700 }}>Edit Task</h2>
+              <motion.div 
+                initial={{ opacity: 0, scale: 0.9, y: 20 }} 
+                animate={{ opacity: 1, scale: 1, y: 0 }} 
+                exit={{ opacity: 0, scale: 0.9, y: 20 }} 
+                className="modal-content"
+                style={{ background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)' }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '28px' }}>
+                  <h2 style={{ fontSize: '1.6rem', fontWeight: 800 }}>Reprogram Mission</h2>
                   <button onClick={() => setEditingTask(null)} style={{ background: 'none', color: 'var(--text-muted)' }}><X /></button>
                 </div>
-                <form onSubmit={handleUpdateTask} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                    <label style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>Title</label>
-                    <input value={editFormData.title} onChange={e => setEditFormData({...editFormData, title: e.target.value})} required />
+                <form onSubmit={handleUpdateTask}>
+                  <div>
+                    <label style={{ display: 'block', marginBottom: '8px', fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-muted)' }}>Mission Name</label>
+                    <input value={editFormData.title} onChange={e => setEditFormData({...editFormData, title: e.target.value})} required style={{ width: '100%' }} />
                   </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                    <label style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>Description</label>
-                    <textarea value={editFormData.description} onChange={e => setEditFormData({...editFormData, description: e.target.value})} style={{ minHeight: '120px' }} />
+                  <div style={{ marginTop: '16px' }}>
+                    <label style={{ display: 'block', marginBottom: '8px', fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-muted)' }}>Technical Specifications</label>
+                    <textarea value={editFormData.description} onChange={e => setEditFormData({...editFormData, description: e.target.value})} style={{ width: '100%', minHeight: '120px' }} />
                   </div>
-                  <div style={{ display: 'flex', gap: '12px', marginTop: '8px' }}>
-                    <button type="submit" className="primary-btn" style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
-                      <Save size={18} /> Update Task
-                    </button>
-                    <button type="button" onClick={() => setEditingTask(null)} className="secondary-btn" style={{ flex: 1 }}>Cancel</button>
+                  <div style={{ display: 'flex', gap: '12px', marginTop: '24px' }}>
+                    <button type="submit" className="primary-btn" style={{ flex: 1, height: '48px' }}>Apply Updates</button>
+                    <button type="button" onClick={() => setEditingTask(null)} className="secondary-btn" style={{ flex: 1, height: '48px' }}>Cancel</button>
                   </div>
                 </form>
               </motion.div>
@@ -223,8 +265,11 @@ export default function Dashboard() {
           )}
         </AnimatePresence>
         
-        {error && <div style={{ position: 'fixed', bottom: '40px', right: '40px', padding: '16px 24px', background: 'var(--danger)', borderRadius: '12px', boxShadow: '0 10px 30px rgba(0,0,0,0.5)', zIndex: 1000 }} className="animate-fade-in">{error}</div>}
+        {error && <motion.div initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} style={{ position: 'fixed', bottom: '40px', right: '40px', padding: '16px 24px', background: '#f43f5e', color: 'white', borderRadius: '16px', fontWeight: 700, boxShadow: '0 20px 40px rgba(244, 63, 94, 0.3)', zIndex: 1000 }}>{error}</motion.div>}
       </div>
+      <footer style={{ marginTop: '60px', textAlign: 'center', color: 'rgba(255,255,255,0.2)', fontSize: '0.85rem', paddingBottom: '40px' }}>
+        Designed & Built by <strong>Raksha Soni</strong> &bull; 2026 Mission Control
+      </footer>
     </div>
   );
 }

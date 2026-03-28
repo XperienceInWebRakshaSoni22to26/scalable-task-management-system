@@ -1,6 +1,6 @@
 # Selection Project - Frontend
 
-A high-performance, premium React dashboard built with TypeScript for the PrimeTrade Intern Assignment.
+A high-performance, premium React dashboard built with TypeScript for Intern Assignment.
 
 ## 🚀 Features
 - **Premium UI**: Glassmorphism design with modern dark mode.

@@ -74,4 +74,3 @@ Implementing Redis for:
 - **Frontend**: React.js, Vite, Axios, Framer Motion, Lucide Icons, Vanilla CSS (Glassmorphism).
 
 ---
-*Created as part of the PrimeTrade Backend Developer Intern Assignment.*

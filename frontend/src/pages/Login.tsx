@@ -1,89 +1,85 @@
-import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import axios from 'axios';
+import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { LogIn, Mail, Lock } from 'lucide-react';
+import { useNavigate, Link } from 'react-router-dom';
+import { LogIn, Mail, Lock, CheckCircle } from 'lucide-react';
+import { motion } from 'framer-motion';
+import axios from 'axios';
 
-export default function Login() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
-  const { login } = useAuth();
-  const navigate = useNavigate();
+export const Login = () => {
+    const [username, setUsername] = useState('');
+    const [password, setPassword] = useState('');
+    const { login } = useAuth();
+    const navigate = useNavigate();
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
-    setLoading(true);
-    try {
-      const resp = await axios.post(`${import.meta.env.VITE_API_URL}/auth/login`, { email, password });
-      login(resp.data.accessToken, resp.data.user);
-      navigate('/dashboard');
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Login failed. Please check your credentials.');
-    } finally {
-      setLoading(false);
-    }
-  };
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        try {
+            const resp = await axios.post(`${import.meta.env.VITE_API_URL}/auth/login`, {
+                username,
+                password
+            });
+            const { access_token, user } = resp.data;
+            login(access_token, user);
+            navigate('/dashboard');
+        } catch (err) {
+            console.error(err);
+            alert('Login failed! Check credentials.');
+        }
+    };
 
-  return (
-    <div className="auth-wrapper">
-      <div className="auth-card glass animate-fade-in">
-        <div style={{ textAlign: 'center', marginBottom: '32px' }}>
-          <div className="flex-center" style={{ width: '64px', height: '64px', background: 'var(--primary)', borderRadius: '16px', margin: '0 auto 16px', boxShadow: '0 0 20px rgba(99, 102, 241, 0.4)' }}>
-            <LogIn size={32} color="white" />
-          </div>
-          <h1>Welcome Back</h1>
-          <p style={{ color: 'var(--text-muted)', marginTop: '8px' }}>Sign in to manage your tasks</p>
+    return (
+        <div className="auth-page">
+            <motion.div 
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="auth-card"
+            >
+                <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '24px' }}>
+                    <div style={{ padding: '16px', background: 'rgba(99, 102, 241, 0.1)', borderRadius: '20px', color: 'var(--primary)' }}>
+                        <LogIn size={40} />
+                    </div>
+                </div>
+                <h2>Welcome Back</h2>
+                <p>Sign in to manage your mission</p>
+                <form onSubmit={handleSubmit}>
+                    <div style={{ position: 'relative' }}>
+                        <Mail style={{ position: 'absolute', left: '14px', top: '15px', color: 'var(--text-muted)' }} size={20} />
+                        <input 
+                            type="text" 
+                            placeholder="Username" 
+                            value={username} 
+                            onChange={(e) => setUsername(e.target.value)} 
+                            style={{ paddingLeft: '44px', width: '100%' }}
+                            required
+                        />
+                    </div>
+                    <div style={{ position: 'relative' }}>
+                        <Lock style={{ position: 'absolute', left: '14px', top: '15px', color: 'var(--text-muted)' }} size={20} />
+                        <input 
+                            type="password" 
+                            placeholder="Password" 
+                            value={password} 
+                            onChange={(e) => setPassword(e.target.value)} 
+                            style={{ paddingLeft: '44px', width: '100%' }}
+                            required
+                        />
+                    </div>
+                    <button type="submit" className="primary-btn">Sign In</button>
+                </form>
+                <div style={{ marginTop: '24px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.9rem' }}>
+                    Don't have an account? <Link to="/register" style={{ fontWeight: 700, color: 'var(--primary)' }}>Register</Link>
+                </div>
+                <div style={{ marginTop: '32px', background: 'rgba(0,0,0,0.2)', padding: '16px', borderRadius: '16px', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                        <CheckCircle size={14} color="var(--success)" />
+                        <strong>Demo Admin:</strong> admin / adminpass
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <CheckCircle size={14} color="var(--success)" />
+                        <strong>Test Email:</strong> admin1@gmail.com
+                    </div>
+                </div>
+            </motion.div>
         </div>
-
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          <div style={{ position: 'relative' }}>
-            <Mail size={18} style={{ position: 'absolute', top: '50%', left: '16px', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-            <input 
-              type="email" 
-              placeholder="Email" 
-              value={email} 
-              onChange={(e) => setEmail(e.target.value)} 
-              required 
-              style={{ width: '100%', paddingLeft: '48px' }}
-            />
-          </div>
-          <div style={{ position: 'relative' }}>
-            <Lock size={18} style={{ position: 'absolute', top: '50%', left: '16px', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-            <input 
-              type="password" 
-              placeholder="Password" 
-              value={password} 
-              onChange={(e) => setPassword(e.target.value)} 
-              required 
-              style={{ width: '100%', paddingLeft: '48px' }}
-            />
-          </div>
-          
-          {error && <p style={{ color: 'var(--danger)', fontSize: '0.9rem', marginBottom: '8px' }}>{error}</p>}
-          
-          <button 
-            type="submit" 
-            disabled={loading}
-            style={{ 
-              backgroundColor: 'var(--primary)', 
-              color: 'white', 
-              padding: '14px', 
-              fontSize: '1rem',
-              opacity: loading ? 0.7 : 1,
-              marginTop: '10px'
-            }}
-          >
-            {loading ? 'Signing in...' : 'Sign In'}
-          </button>
-        </form>
-
-        <p style={{ textAlign: 'center', marginTop: '32px', color: 'var(--text-muted)' }}>
-          Don't have an account? <Link to="/register" style={{ fontWeight: 'bold' }}>Register</Link>
-        </p>
-      </div>
-    </div>
-  );
-}
+    );
+};

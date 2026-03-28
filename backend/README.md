@@ -1,8 +1,8 @@
 # Selection Project - Backend
 
-A scalable REST API built with NestJS and PostgreSQL for the PrimeTrade Intern Assignment.
+A scalable REST API built with NestJS and PostgreSQL for the Intern Assignment.
 
-## 🚀 Features
+## 🚀 Feature
 - **JWT Authentication** with Passport.js
 - **Password Hashing** with Bcrypt
 - **Role-Based Access Control (RBAC)** (User/Admin roles)
