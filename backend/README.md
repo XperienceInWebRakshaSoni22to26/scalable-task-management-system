@@ -31,9 +31,9 @@ A scalable REST API built with NestJS and PostgreSQL for the PrimeTrade Intern A
     PORT=3000
     DB_HOST=localhost
     DB_PORT=5432
-    DB_USERNAME=postgres
+    DB_USERNAME=your_db_username
     DB_PASSWORD=your_password
-    DB_DATABASE=selection_project
+    DB_DATABASE=your_db_name
     JWT_SECRET=super-secret-key
     JWT_EXPIRES_IN=1d
     ```
