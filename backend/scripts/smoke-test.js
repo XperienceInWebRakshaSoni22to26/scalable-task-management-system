@@ -9,7 +9,7 @@
 const http = require('http');
 
 const BASE_URL = 'http://localhost:3000/api/v1';
-const TEST_EMAIL = `smoketest-${Date.now()}@primetrade.ai`;
+const TEST_EMAIL = `smoketest-${Date.now()}@test.ai`;
 const TEST_PASSWORD = 'TestPass123!';
 
 let globalToken = null;

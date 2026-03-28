@@ -86,7 +86,7 @@
 ### Test Credentials
 
 **Regular User (Testing)**:
-- Email: `smoketest@primetrade.ai`
+- Email: `smoketest@test.ai`
 - Password: `TestPass123!`
 - Expected Role: `user`
 
@@ -103,7 +103,7 @@
 ========================================
 
 📝 Test 1: Register New User
-  Email: smoketest-1774721567558@primetrade.ai
+  Email: smoketest-1774721567558@test.ai
   Status: 201 ✅
   User ID: 7195ecb9-133d-471d-b7f4-9ef1a54ba220
 
