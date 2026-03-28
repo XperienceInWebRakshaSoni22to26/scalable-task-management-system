@@ -1,31 +1,39 @@
 import { useState } from 'react';
 import axios from 'axios';
 import { useNavigate, Link } from 'react-router-dom';
-import { UserPlus, User, Mail, Lock } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { UserPlus, User, Mail, Lock, AlertCircle } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 export const Register = () => {
-    const [username, setUsername] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [firstName, setFirstName] = useState('');
     const [lastName, setLastName] = useState('');
+    const [error, setError] = useState('');
     const navigate = useNavigate();
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        setError('');
         try {
             await axios.post(`${import.meta.env.VITE_API_URL}/auth/register`, {
-                username, 
                 email, 
                 password,
                 firstName,
                 lastName
             });
-            navigate('/login');
-        } catch (err) {
+            // Setting a flag so the Login page shows a success message
+            localStorage.setItem('register_success', 'true');
+            navigate('/');
+        } catch (err: any) {
             console.error(err);
-            alert('Registration failed! Please check your fields.');
+            if (err.response?.status === 409) {
+                setError('Email is already registered. Try logging in!');
+            } else if (err.response?.status === 400) {
+                setError('Mission profile incomplete. Fill all fields.');
+            } else {
+                setError('Database connection offline. Check backend.');
+            }
         }
     };
 
@@ -42,8 +50,34 @@ export const Register = () => {
                         <UserPlus size={40} />
                     </div>
                 </div>
-                <h2>Join Mission</h2>
-                <p>Start your journey to productivity</p>
+                <h2>Establish ID</h2>
+                <p>Register to begin your mission</p>
+
+                <AnimatePresence>
+                    {error && (
+                        <motion.div 
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: 'auto' }}
+                            exit={{ opacity: 0, height: 0 }}
+                            style={{ 
+                                background: 'rgba(239, 68, 68, 0.15)', 
+                                border: '1px solid rgba(239, 68, 68, 0.2)', 
+                                color: '#fca5a5', 
+                                padding: '12px 16px', 
+                                borderRadius: '16px', 
+                                marginBottom: '20px',
+                                fontSize: '0.9rem',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '10px'
+                            }}
+                        >
+                            <AlertCircle size={18} />
+                            {error}
+                        </motion.div>
+                    )}
+                </AnimatePresence>
+
                 <form onSubmit={handleSubmit}>
                     <div style={{ display: 'flex', gap: '12px' }}>
                         <div style={{ position: 'relative', flex: 1 }}>
@@ -70,21 +104,10 @@ export const Register = () => {
                         </div>
                     </div>
                     <div style={{ position: 'relative' }}>
-                        <User style={{ position: 'absolute', left: '14px', top: '15px', color: 'var(--text-muted)' }} size={20} />
-                        <input 
-                            type="text" 
-                            placeholder="Username" 
-                            value={username} 
-                            onChange={(e) => setUsername(e.target.value)} 
-                            style={{ paddingLeft: '44px', width: '100%' }}
-                            required
-                        />
-                    </div>
-                    <div style={{ position: 'relative' }}>
                         <Mail style={{ position: 'absolute', left: '14px', top: '15px', color: 'var(--text-muted)' }} size={20} />
                         <input 
                             type="email" 
-                            placeholder="Email" 
+                            placeholder="Email Address" 
                             value={email} 
                             onChange={(e) => setEmail(e.target.value)} 
                             style={{ paddingLeft: '44px', width: '100%' }}
@@ -103,10 +126,10 @@ export const Register = () => {
                             minLength={6}
                         />
                     </div>
-                    <button type="submit" className="primary-btn">Create Account</button>
+                    <button type="submit" className="primary-btn">Finalize ID</button>
                 </form>
                 <div style={{ marginTop: '24px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-                    Already have an account? <Link to="/login" style={{ fontWeight: 700, color: 'var(--primary)' }}>Login</Link>
+                    Already have an ID? <Link to="/" style={{ fontWeight: 700, color: 'var(--primary)' }}>Authenticate Here</Link>
                 </div>
             </motion.div>
         </div>
