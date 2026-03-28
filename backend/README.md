@@ -52,6 +52,9 @@ A scalable REST API built with NestJS and PostgreSQL for the Intern Assignment.
 - `PATCH /api/v1/tasks/:id` - Update a task (Protected)
 - `DELETE /api/v1/tasks/:id` - Delete a task (Protected)
 
+ - `GET /api/v1/tasks/:id` - Get a specific task by ID (Protected)
+ - `GET /api/v1/users` - Get all users (Admin only, Protected)
+
 ---
 
 ## 🔐 Test Credentials
@@ -61,3 +64,36 @@ For testing the **Role-Based Access Control (RBAC)**:
 | :--- | :--- | :--- |
 | **Admin** | `admin1@gmail.com` | `admin1@gmail.com` |
 | **User** | (Register any user in the UI) | (Your password) |
+
+---
+
+## 📌 Backend Developer (Intern) – Project Assignment
+
+**Expected time:** 2 hours (task summary for repo README)
+
+About the Assignment
+We are seeking Backend Developer Interns who can design secure, scalable backend systems. Build a Scalable REST API with Authentication & Role-Based Access and a simple frontend UI to interact with the APIs.
+
+Assignment Overview
+- Build a Scalable REST API with Authentication & Role-Based Access, and a simple frontend UI for testing the APIs.
+
+Core Features to Implement (Reference)
+- Backend (Primary Focus):
+    - User registration & login APIs with password hashing and JWT authentication
+    - Role-based access (user vs admin)
+    - CRUD APIs for a secondary entity (tasks)
+    - API versioning, error handling, validation
+    - API documentation (Swagger available at `/docs`)
+    - Database schema (Postgres/MySQL/MongoDB)
+- Basic Frontend (Supportive):
+    - Simple UI to register/login, access protected dashboard, perform CRUD on tasks
+- Security & Scalability:
+    - Secure JWT handling, input validation, scalable project structure
+
+Deliverables
+- Backend hosted in GitHub with this README
+- Working APIs for authentication & CRUD
+- Basic frontend UI that connects to APIs
+- Swagger docs (this project exposes Swagger at `/docs`)
+
+If you need to include the full assignment text in another file or update the project root README, tell me which README to update and I'll add it there as well.

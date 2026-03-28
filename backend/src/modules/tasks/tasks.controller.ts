@@ -53,6 +53,8 @@ export class TasksController {
 
   @Get(':id')
   @ApiOperation({ summary: 'Get a specific task by ID' })
+  @ApiResponse({ status: 200, description: 'Task found' })
+  @ApiResponse({ status: 404, description: 'Task not found' })
   findOne(@Param('id') id: string, @Req() req) {
     return this.tasksService.findOne(id, req.user);
   }
