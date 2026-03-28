@@ -17,7 +17,6 @@ export class UsersController {
   @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Get all users (Admin only)' })
   findAll() {
-    // Basic placeholder for admin functionality
-    return "This is an admin only endpoint";
+    return this.usersService.findAll();
   }
 }
