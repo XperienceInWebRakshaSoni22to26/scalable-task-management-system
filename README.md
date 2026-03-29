@@ -2,7 +2,17 @@
 
 A secure, scalable REST API built with NestJS & PostgreSQL, featuring a premium React.js frontend for task management with JWT authentication and Role-Based Access Control (RBAC).
 
-## 🚀 Features
+## � Quick Start
+
+Clone the repository:
+```bash
+git clone https://github.com/XperienceInWebRakshaSoni22to26/backend-assignment-raksha.git
+cd backend-assignment-raksha
+```
+
+After cloning, follow the backend and frontend setup instructions below.
+
+## �🚀 Features
 - **Authentication**: JWT-based login/register with bcrypt password hashing.
 - **RBAC**: Protected routes for users and admins.
 - **CRUD Operations**: Complete task management (Create, Read, Update, Delete).
