@@ -23,7 +23,7 @@ interface Task {
 
 export default function Dashboard() {
   const [tasks, setTasks] = useState<Task[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [newTask, setNewTask] = useState({ title: '', description: '' });
   const [isAddingTask, setIsAddingTask] = useState(false);
@@ -45,7 +45,7 @@ export default function Dashboard() {
     } catch (err: any) {
       setError('Failed to load tasks');
     } finally {
-      setLoading(false);
+      setIsLoading(false);
     }
   };
 
@@ -178,7 +178,7 @@ export default function Dashboard() {
             animate="show"
             style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}
         >
-          {loading ? (
+          {isLoading ? (
             <div className="flex-center" style={{ padding: '80px' }}>
               <motion.div 
                   animate={{ rotate: 360 }}
